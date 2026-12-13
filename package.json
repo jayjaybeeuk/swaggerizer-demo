@@ -1,0 +1,35 @@
+{
+  "name": "swaggerizer-demo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "End-to-end Vite + React demo showcasing swaggerizer with separate offline mock API and online/offline frontend modes",
+  "scripts": {
+    "install:all": "npm --prefix api install && npm --prefix web install",
+    "api:serve": "npm --prefix api run serve",
+    "api:generate": "npm --prefix api run generate",
+    "api:diff": "npm --prefix api run diff",
+    "api:diff:next": "npm --prefix api run diff:next",
+    "web:dev:offline": "npm --prefix web run dev:offline",
+    "web:dev:msw": "npm --prefix web run dev:msw",
+    "web:dev:online": "npm --prefix web run dev:online",
+    "web:build:offline": "npm --prefix web run build:offline",
+    "web:build:msw": "npm --prefix web run build:msw",
+    "web:build:online": "npm --prefix web run build:online",
+    "web:preview": "npm --prefix web run preview",
+    "web:typecheck": "npm --prefix web run typecheck",
+    "dev:offline": "npx --yes concurrently -n API,WEB -c cyan,green \"npm run api:serve\" \"npm run web:dev:offline\"",
+    "dev:msw": "npm run web:dev:msw",
+    "dev:online": "npm run web:dev:online"
+  },
+  "keywords": [
+    "swaggerizer",
+    "openapi",
+    "swagger",
+    "msw",
+    "orval",
+    "vite",
+    "react",
+    "demo"
+  ],
+  "license": "MIT"
+}

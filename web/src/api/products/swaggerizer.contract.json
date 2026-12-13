@@ -1,0 +1,1085 @@
+{
+  "swaggerizer": 1,
+  "specId": "products",
+  "title": "Product Catalog API",
+  "version": "1.0.0",
+  "operations": {
+    "GET /products": {
+      "method": "GET",
+      "route": "/products",
+      "operationId": "listProducts",
+      "parameters": {
+        "query:limit": {
+          "name": "limit",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "integer"
+          }
+        },
+        "query:skip": {
+          "name": "skip",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "integer"
+          }
+        },
+        "query:sortBy": {
+          "name": "sortBy",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "enum": [
+              "title",
+              "price",
+              "rating",
+              "stock"
+            ]
+          }
+        },
+        "query:order": {
+          "name": "order",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "enum": [
+              "asc",
+              "desc"
+            ]
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "contentTypes": [
+            "application/json"
+          ],
+          "schema": {
+            "ref": "ProductListResponse",
+            "type": "object",
+            "properties": {
+              "products": {
+                "type": "array",
+                "items": {
+                  "ref": "Product",
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "category": {
+                      "type": "string"
+                    },
+                    "price": {
+                      "type": "number"
+                    },
+                    "discountPercentage": {
+                      "type": "number"
+                    },
+                    "rating": {
+                      "type": "number"
+                    },
+                    "stock": {
+                      "type": "integer"
+                    },
+                    "tags": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "brand": {
+                      "type": "string"
+                    },
+                    "sku": {
+                      "type": "string"
+                    },
+                    "weight": {
+                      "type": "number"
+                    },
+                    "dimensions": {
+                      "ref": "ProductDimensions",
+                      "type": "object",
+                      "properties": {
+                        "width": {
+                          "type": "number"
+                        },
+                        "height": {
+                          "type": "number"
+                        },
+                        "depth": {
+                          "type": "number"
+                        }
+                      }
+                    },
+                    "warrantyInformation": {
+                      "type": "string"
+                    },
+                    "shippingInformation": {
+                      "type": "string"
+                    },
+                    "availabilityStatus": {
+                      "type": "string"
+                    },
+                    "reviews": {
+                      "type": "array",
+                      "items": {
+                        "ref": "ProductReview",
+                        "type": "object",
+                        "properties": {
+                          "rating": {
+                            "type": "number"
+                          },
+                          "comment": {
+                            "type": "string"
+                          },
+                          "date": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "reviewerName": {
+                            "type": "string"
+                          },
+                          "reviewerEmail": {
+                            "type": "string",
+                            "format": "email"
+                          }
+                        },
+                        "required": [
+                          "comment",
+                          "date",
+                          "rating",
+                          "reviewerEmail",
+                          "reviewerName"
+                        ]
+                      }
+                    },
+                    "returnPolicy": {
+                      "type": "string"
+                    },
+                    "minimumOrderQuantity": {
+                      "type": "integer"
+                    },
+                    "thumbnail": {
+                      "type": "string"
+                    },
+                    "images": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "category",
+                    "id",
+                    "price",
+                    "title"
+                  ]
+                }
+              },
+              "total": {
+                "type": "integer"
+              },
+              "skip": {
+                "type": "integer"
+              },
+              "limit": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "limit",
+              "products",
+              "skip",
+              "total"
+            ]
+          }
+        },
+        "500": {
+          "contentTypes": [
+            "application/json"
+          ],
+          "schema": {
+            "ref": "ErrorResponse",
+            "type": "object",
+            "properties": {
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "message"
+            ]
+          }
+        },
+        "503": {
+          "contentTypes": [
+            "application/json"
+          ],
+          "schema": {
+            "ref": "ErrorResponse",
+            "type": "object",
+            "properties": {
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "message"
+            ]
+          }
+        }
+      }
+    },
+    "GET /products/search": {
+      "method": "GET",
+      "route": "/products/search",
+      "operationId": "searchProducts",
+      "parameters": {
+        "query:q": {
+          "name": "q",
+          "in": "query",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        "query:limit": {
+          "name": "limit",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "integer"
+          }
+        },
+        "query:skip": {
+          "name": "skip",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "integer"
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "contentTypes": [
+            "application/json"
+          ],
+          "schema": {
+            "ref": "ProductListResponse",
+            "type": "object",
+            "properties": {
+              "products": {
+                "type": "array",
+                "items": {
+                  "ref": "Product",
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "category": {
+                      "type": "string"
+                    },
+                    "price": {
+                      "type": "number"
+                    },
+                    "discountPercentage": {
+                      "type": "number"
+                    },
+                    "rating": {
+                      "type": "number"
+                    },
+                    "stock": {
+                      "type": "integer"
+                    },
+                    "tags": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "brand": {
+                      "type": "string"
+                    },
+                    "sku": {
+                      "type": "string"
+                    },
+                    "weight": {
+                      "type": "number"
+                    },
+                    "dimensions": {
+                      "ref": "ProductDimensions",
+                      "type": "object",
+                      "properties": {
+                        "width": {
+                          "type": "number"
+                        },
+                        "height": {
+                          "type": "number"
+                        },
+                        "depth": {
+                          "type": "number"
+                        }
+                      }
+                    },
+                    "warrantyInformation": {
+                      "type": "string"
+                    },
+                    "shippingInformation": {
+                      "type": "string"
+                    },
+                    "availabilityStatus": {
+                      "type": "string"
+                    },
+                    "reviews": {
+                      "type": "array",
+                      "items": {
+                        "ref": "ProductReview",
+                        "type": "object",
+                        "properties": {
+                          "rating": {
+                            "type": "number"
+                          },
+                          "comment": {
+                            "type": "string"
+                          },
+                          "date": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "reviewerName": {
+                            "type": "string"
+                          },
+                          "reviewerEmail": {
+                            "type": "string",
+                            "format": "email"
+                          }
+                        },
+                        "required": [
+                          "comment",
+                          "date",
+                          "rating",
+                          "reviewerEmail",
+                          "reviewerName"
+                        ]
+                      }
+                    },
+                    "returnPolicy": {
+                      "type": "string"
+                    },
+                    "minimumOrderQuantity": {
+                      "type": "integer"
+                    },
+                    "thumbnail": {
+                      "type": "string"
+                    },
+                    "images": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "category",
+                    "id",
+                    "price",
+                    "title"
+                  ]
+                }
+              },
+              "total": {
+                "type": "integer"
+              },
+              "skip": {
+                "type": "integer"
+              },
+              "limit": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "limit",
+              "products",
+              "skip",
+              "total"
+            ]
+          }
+        },
+        "400": {
+          "contentTypes": [
+            "application/json"
+          ],
+          "schema": {
+            "ref": "ErrorResponse",
+            "type": "object",
+            "properties": {
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "message"
+            ]
+          }
+        }
+      }
+    },
+    "GET /products/categories": {
+      "method": "GET",
+      "route": "/products/categories",
+      "operationId": "listCategories",
+      "parameters": {},
+      "responses": {
+        "200": {
+          "contentTypes": [
+            "application/json"
+          ],
+          "schema": {
+            "type": "array",
+            "items": {
+              "ref": "Category",
+              "type": "object",
+              "properties": {
+                "slug": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "slug",
+                "url"
+              ]
+            }
+          }
+        },
+        "500": {
+          "contentTypes": [
+            "application/json"
+          ],
+          "schema": {
+            "ref": "ErrorResponse",
+            "type": "object",
+            "properties": {
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "message"
+            ]
+          }
+        }
+      }
+    },
+    "GET /products/category/{}": {
+      "method": "GET",
+      "route": "/products/category/{category}",
+      "operationId": "listProductsByCategory",
+      "parameters": {
+        "path:#0": {
+          "name": "category",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        "query:limit": {
+          "name": "limit",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "integer"
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "contentTypes": [
+            "application/json"
+          ],
+          "schema": {
+            "ref": "ProductListResponse",
+            "type": "object",
+            "properties": {
+              "products": {
+                "type": "array",
+                "items": {
+                  "ref": "Product",
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "category": {
+                      "type": "string"
+                    },
+                    "price": {
+                      "type": "number"
+                    },
+                    "discountPercentage": {
+                      "type": "number"
+                    },
+                    "rating": {
+                      "type": "number"
+                    },
+                    "stock": {
+                      "type": "integer"
+                    },
+                    "tags": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "brand": {
+                      "type": "string"
+                    },
+                    "sku": {
+                      "type": "string"
+                    },
+                    "weight": {
+                      "type": "number"
+                    },
+                    "dimensions": {
+                      "ref": "ProductDimensions",
+                      "type": "object",
+                      "properties": {
+                        "width": {
+                          "type": "number"
+                        },
+                        "height": {
+                          "type": "number"
+                        },
+                        "depth": {
+                          "type": "number"
+                        }
+                      }
+                    },
+                    "warrantyInformation": {
+                      "type": "string"
+                    },
+                    "shippingInformation": {
+                      "type": "string"
+                    },
+                    "availabilityStatus": {
+                      "type": "string"
+                    },
+                    "reviews": {
+                      "type": "array",
+                      "items": {
+                        "ref": "ProductReview",
+                        "type": "object",
+                        "properties": {
+                          "rating": {
+                            "type": "number"
+                          },
+                          "comment": {
+                            "type": "string"
+                          },
+                          "date": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "reviewerName": {
+                            "type": "string"
+                          },
+                          "reviewerEmail": {
+                            "type": "string",
+                            "format": "email"
+                          }
+                        },
+                        "required": [
+                          "comment",
+                          "date",
+                          "rating",
+                          "reviewerEmail",
+                          "reviewerName"
+                        ]
+                      }
+                    },
+                    "returnPolicy": {
+                      "type": "string"
+                    },
+                    "minimumOrderQuantity": {
+                      "type": "integer"
+                    },
+                    "thumbnail": {
+                      "type": "string"
+                    },
+                    "images": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "category",
+                    "id",
+                    "price",
+                    "title"
+                  ]
+                }
+              },
+              "total": {
+                "type": "integer"
+              },
+              "skip": {
+                "type": "integer"
+              },
+              "limit": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "limit",
+              "products",
+              "skip",
+              "total"
+            ]
+          }
+        },
+        "404": {
+          "contentTypes": [
+            "application/json"
+          ],
+          "schema": {
+            "ref": "ErrorResponse",
+            "type": "object",
+            "properties": {
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "message"
+            ]
+          }
+        }
+      }
+    },
+    "GET /products/{}": {
+      "method": "GET",
+      "route": "/products/{id}",
+      "operationId": "getProduct",
+      "parameters": {
+        "path:#0": {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "contentTypes": [
+            "application/json"
+          ],
+          "schema": {
+            "ref": "Product",
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "title": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "category": {
+                "type": "string"
+              },
+              "price": {
+                "type": "number"
+              },
+              "discountPercentage": {
+                "type": "number"
+              },
+              "rating": {
+                "type": "number"
+              },
+              "stock": {
+                "type": "integer"
+              },
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "brand": {
+                "type": "string"
+              },
+              "sku": {
+                "type": "string"
+              },
+              "weight": {
+                "type": "number"
+              },
+              "dimensions": {
+                "ref": "ProductDimensions",
+                "type": "object",
+                "properties": {
+                  "width": {
+                    "type": "number"
+                  },
+                  "height": {
+                    "type": "number"
+                  },
+                  "depth": {
+                    "type": "number"
+                  }
+                }
+              },
+              "warrantyInformation": {
+                "type": "string"
+              },
+              "shippingInformation": {
+                "type": "string"
+              },
+              "availabilityStatus": {
+                "type": "string"
+              },
+              "reviews": {
+                "type": "array",
+                "items": {
+                  "ref": "ProductReview",
+                  "type": "object",
+                  "properties": {
+                    "rating": {
+                      "type": "number"
+                    },
+                    "comment": {
+                      "type": "string"
+                    },
+                    "date": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "reviewerName": {
+                      "type": "string"
+                    },
+                    "reviewerEmail": {
+                      "type": "string",
+                      "format": "email"
+                    }
+                  },
+                  "required": [
+                    "comment",
+                    "date",
+                    "rating",
+                    "reviewerEmail",
+                    "reviewerName"
+                  ]
+                }
+              },
+              "returnPolicy": {
+                "type": "string"
+              },
+              "minimumOrderQuantity": {
+                "type": "integer"
+              },
+              "thumbnail": {
+                "type": "string"
+              },
+              "images": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "category",
+              "id",
+              "price",
+              "title"
+            ]
+          }
+        },
+        "404": {
+          "contentTypes": [
+            "application/json"
+          ],
+          "schema": {
+            "ref": "ErrorResponse",
+            "type": "object",
+            "properties": {
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "message"
+            ]
+          }
+        },
+        "500": {
+          "contentTypes": [
+            "application/json"
+          ],
+          "schema": {
+            "ref": "ErrorResponse",
+            "type": "object",
+            "properties": {
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "message"
+            ]
+          }
+        }
+      }
+    },
+    "POST /products/add": {
+      "method": "POST",
+      "route": "/products/add",
+      "operationId": "createProduct",
+      "parameters": {},
+      "requestBody": {
+        "required": true,
+        "contentTypes": [
+          "application/json"
+        ],
+        "schema": {
+          "ref": "CreateProductRequest",
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            },
+            "category": {
+              "type": "string"
+            },
+            "price": {
+              "type": "number"
+            },
+            "discountPercentage": {
+              "type": "number"
+            },
+            "stock": {
+              "type": "integer"
+            },
+            "brand": {
+              "type": "string"
+            },
+            "sku": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "category",
+            "price",
+            "title"
+          ]
+        }
+      },
+      "responses": {
+        "201": {
+          "contentTypes": [
+            "application/json"
+          ],
+          "schema": {
+            "ref": "Product",
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "title": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "category": {
+                "type": "string"
+              },
+              "price": {
+                "type": "number"
+              },
+              "discountPercentage": {
+                "type": "number"
+              },
+              "rating": {
+                "type": "number"
+              },
+              "stock": {
+                "type": "integer"
+              },
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "brand": {
+                "type": "string"
+              },
+              "sku": {
+                "type": "string"
+              },
+              "weight": {
+                "type": "number"
+              },
+              "dimensions": {
+                "ref": "ProductDimensions",
+                "type": "object",
+                "properties": {
+                  "width": {
+                    "type": "number"
+                  },
+                  "height": {
+                    "type": "number"
+                  },
+                  "depth": {
+                    "type": "number"
+                  }
+                }
+              },
+              "warrantyInformation": {
+                "type": "string"
+              },
+              "shippingInformation": {
+                "type": "string"
+              },
+              "availabilityStatus": {
+                "type": "string"
+              },
+              "reviews": {
+                "type": "array",
+                "items": {
+                  "ref": "ProductReview",
+                  "type": "object",
+                  "properties": {
+                    "rating": {
+                      "type": "number"
+                    },
+                    "comment": {
+                      "type": "string"
+                    },
+                    "date": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "reviewerName": {
+                      "type": "string"
+                    },
+                    "reviewerEmail": {
+                      "type": "string",
+                      "format": "email"
+                    }
+                  },
+                  "required": [
+                    "comment",
+                    "date",
+                    "rating",
+                    "reviewerEmail",
+                    "reviewerName"
+                  ]
+                }
+              },
+              "returnPolicy": {
+                "type": "string"
+              },
+              "minimumOrderQuantity": {
+                "type": "integer"
+              },
+              "thumbnail": {
+                "type": "string"
+              },
+              "images": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "category",
+              "id",
+              "price",
+              "title"
+            ]
+          }
+        },
+        "400": {
+          "contentTypes": [
+            "application/json"
+          ],
+          "schema": {
+            "ref": "ErrorResponse",
+            "type": "object",
+            "properties": {
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "message"
+            ]
+          }
+        },
+        "422": {
+          "contentTypes": [
+            "application/json"
+          ],
+          "schema": {
+            "ref": "ErrorResponse",
+            "type": "object",
+            "properties": {
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "message"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "generatedAt": "2026-12-13T17:43:05.583Z"
+}

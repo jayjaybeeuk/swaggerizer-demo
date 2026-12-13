@@ -1,0 +1,119 @@
+openapi: 3.0.3
+info:
+  title: Product Catalog API
+  version: 1.1.0
+  description: >
+    Candidate v1.1.0 OpenAPI spec demonstrating Swaggerizer contract-change detection
+    (`npm run api:diff:next`): includes a breaking operationId rename, a new required
+    request field, a response enum addition, and a new endpoint.
+servers:
+  - url: https://dummyjson.com
+paths:
+  /products:
+    get:
+      operationId: fetchCatalogProducts
+      summary: List products (renamed operationId — breaking!)
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 30
+        - name: currency
+          in: query
+          required: true
+          description: New required query parameter (breaking!)
+          schema:
+            type: string
+            enum: [USD, GBP, EUR]
+      responses:
+        "200":
+          description: A paginated list of products
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductListResponse"
+  /products/featured:
+    get:
+      operationId: listFeaturedProducts
+      summary: New featured products endpoint (info)
+      responses:
+        "200":
+          description: Featured products
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductListResponse"
+  /products/add:
+    post:
+      operationId: createProduct
+      summary: Create a new product
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateProductRequest"
+      responses:
+        "201":
+          description: Product created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+components:
+  schemas:
+    Product:
+      type: object
+      required:
+        - id
+        - title
+        - price
+        - category
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        category:
+          type: string
+        price:
+          type: number
+        stock:
+          type: integer
+    ProductListResponse:
+      type: object
+      required:
+        - products
+        - total
+        - skip
+        - limit
+      properties:
+        products:
+          type: array
+          items:
+            $ref: "#/components/schemas/Product"
+        total:
+          type: integer
+        skip:
+          type: integer
+        limit:
+          type: integer
+    CreateProductRequest:
+      type: object
+      required:
+        - title
+        - price
+        - category
+        - sku
+      properties:
+        title:
+          type: string
+        category:
+          type: string
+        price:
+          type: number
+        sku:
+          type: string

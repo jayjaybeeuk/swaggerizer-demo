@@ -1,0 +1,58 @@
+{
+  "name": "swaggerizer-demo-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Vite + React product catalog frontend consuming the swaggerizer-generated API contract in online and offline modes",
+  "scripts": {
+    "dev": "vite --mode offline",
+    "dev:offline": "vite --mode offline",
+    "dev:msw": "vite --mode msw",
+    "dev:online": "vite --mode online",
+    "build": "tsc -b && vite build",
+    "build:offline": "tsc -b && vite build --mode offline",
+    "build:msw": "tsc -b && vite build --mode msw",
+    "build:online": "tsc -b && vite build --mode online",
+    "preview": "vite preview",
+    "typecheck": "tsc -b --noEmit",
+    "msw:init": "msw init public/ --save"
+  },
+  "dependencies": {
+    "@highcharts/map-collection": "^2.3.3",
+    "@jayjaybeeuk/ag-grid-utils": "^1.0.0",
+    "@jayjaybeeuk/deep-merge": "^1.0.0",
+    "@jayjaybeeuk/highcharts-utils": "^1.0.0",
+    "@jayjaybeeuk/logo": "^1.0.0",
+    "@jayjaybeeuk/number": "^1.0.0",
+    "@jayjaybeeuk/shadcn": "^1.0.0",
+    "@jayjaybeeuk/shadcn-theming": "^1.0.0",
+    "@jayjaybeeuk/types": "^1.0.0",
+    "ag-grid-community": "^34.0.2",
+    "ag-grid-react": "^34.3.1",
+    "highcharts": "12.5.0",
+    "highcharts-custom-events": "^3.0.10",
+    "highcharts-react-official": "^3.2.3",
+    "lucide-react": "^0.468.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "sonner": "^2.0.7"
+  },
+  "devDependencies": {
+    "@faker-js/faker": "^10.0.0",
+    "@tailwindcss/vite": "^4.1.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@vitejs/plugin-react": "^4.4.1",
+    "msw": "^2.10.0",
+    "swaggerizer": "^2.0.4",
+    "tailwindcss": "^4.1.0",
+    "tw-animate-css": "^1.2.5",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5"
+  },
+  "msw": {
+    "workerDirectory": [
+      "public"
+    ]
+  }
+}

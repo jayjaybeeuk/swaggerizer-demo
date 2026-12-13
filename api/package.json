@@ -1,0 +1,19 @@
+{
+  "name": "swaggerizer-demo-api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Separate offline mock API and OpenAPI contract project driven by swaggerizer",
+  "scripts": {
+    "serve": "swaggerizer serve --watch",
+    "serve:strict": "swaggerizer serve --watch --validate enforce",
+    "generate": "swaggerizer generate --yes",
+    "diff": "swaggerizer diff",
+    "diff:next": "swaggerizer diff --folder ./specs-next/products.yaml"
+  },
+  "devDependencies": {
+    "swaggerizer": "^2.0.4",
+    "@faker-js/faker": "^10.0.0",
+    "msw": "^2.10.0"
+  }
+}
