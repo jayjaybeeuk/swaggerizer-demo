@@ -15,14 +15,14 @@
     "build:online": "tsc -b && vite build --mode online",
     "preview": "vite preview",
     "typecheck": "tsc -b --noEmit",
-    "msw:init": "msw init public/ --save"
+    "msw:init": "msw init public/ --save",
+    "test": "node --import tsx --test test/*.test.ts"
   },
   "dependencies": {
     "@highcharts/map-collection": "^2.3.3",
     "@jayjaybeeuk/ag-grid-utils": "^1.0.0",
     "@jayjaybeeuk/deep-merge": "^1.0.0",
     "@jayjaybeeuk/highcharts-utils": "^1.0.0",
-    "@jayjaybeeuk/logo": "^1.0.0",
     "@jayjaybeeuk/number": "^1.0.0",
     "@jayjaybeeuk/shadcn": "^1.0.0",
     "@jayjaybeeuk/shadcn-theming": "^1.0.0",
@@ -44,8 +44,9 @@
     "@types/react-dom": "^19.1.0",
     "@vitejs/plugin-react": "^4.4.1",
     "msw": "^2.10.0",
-    "swaggerizer": "^2.0.4",
+    "swaggerizer": "^3.2.0",
     "tailwindcss": "^4.1.0",
+    "tsx": "^4.23.16",
     "tw-animate-css": "^1.2.5",
     "typescript": "^5.8.3",
     "vite": "^6.3.5"

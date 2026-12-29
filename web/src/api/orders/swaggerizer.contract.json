@@ -1,0 +1,194 @@
+{
+  "swaggerizer": 1,
+  "specId": "orders",
+  "title": "Orders API",
+  "version": "1.0.0",
+  "operations": {
+    "GET /orders": {
+      "method": "GET",
+      "route": "/orders",
+      "operationId": "listOrders",
+      "parameters": {},
+      "responses": {
+        "200": {
+          "contentTypes": [
+            "application/json"
+          ],
+          "schema": {
+            "type": "array",
+            "items": {
+              "ref": "Order",
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "productId": {
+                  "type": "integer"
+                },
+                "quantity": {
+                  "type": "integer"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "processing",
+                    "shipped",
+                    "delivered"
+                  ]
+                },
+                "note": {
+                  "type": "string",
+                  "nullable": true
+                }
+              },
+              "required": [
+                "id",
+                "productId",
+                "quantity",
+                "status"
+              ]
+            }
+          }
+        },
+        "503": {
+          "contentTypes": [
+            "application/json"
+          ],
+          "schema": {
+            "ref": "OrderError",
+            "type": "object",
+            "properties": {
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "message"
+            ]
+          }
+        }
+      }
+    },
+    "POST /orders": {
+      "method": "POST",
+      "route": "/orders",
+      "operationId": "createOrder",
+      "parameters": {},
+      "requestBody": {
+        "required": true,
+        "contentTypes": [
+          "application/json"
+        ],
+        "schema": {
+          "ref": "CreateOrderRequest",
+          "type": "object",
+          "properties": {
+            "productId": {
+              "type": "integer"
+            },
+            "quantity": {
+              "type": "integer"
+            },
+            "note": {
+              "type": "string",
+              "nullable": true
+            },
+            "delivery": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "method": {
+                      "const": "standard"
+                    }
+                  },
+                  "required": [
+                    "method"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "method": {
+                      "const": "scheduled"
+                    },
+                    "slot": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "method",
+                    "slot"
+                  ]
+                }
+              ]
+            }
+          },
+          "required": [
+            "productId",
+            "quantity"
+          ]
+        }
+      },
+      "responses": {
+        "201": {
+          "contentTypes": [
+            "application/json"
+          ],
+          "schema": {
+            "ref": "Order",
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "productId": {
+                "type": "integer"
+              },
+              "quantity": {
+                "type": "integer"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "processing",
+                  "shipped",
+                  "delivered"
+                ]
+              },
+              "note": {
+                "type": "string",
+                "nullable": true
+              }
+            },
+            "required": [
+              "id",
+              "productId",
+              "quantity",
+              "status"
+            ]
+          }
+        },
+        "409": {
+          "contentTypes": [
+            "application/json"
+          ],
+          "schema": {
+            "ref": "OrderError",
+            "type": "object",
+            "properties": {
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "message"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "generatedAt": "2026-12-29T09:26:46.447Z"
+}

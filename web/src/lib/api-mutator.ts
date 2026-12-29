@@ -1,4 +1,10 @@
-export type ApiMode = "offline" | "msw" | "online";
+export const API_MODE = {
+  offline: "offline",
+  msw: "msw",
+  online: "online",
+} as const;
+
+export type ApiMode = (typeof API_MODE)[keyof typeof API_MODE];
 
 export const ONLINE_API_URL =
   import.meta.env.VITE_ONLINE_API_URL || "https://dummyjson.com";
@@ -14,15 +20,15 @@ const MODE_STORAGE_KEY = "swaggerizer-demo:api-mode";
 function resolveInitialMode(): ApiMode {
   if (typeof window !== "undefined") {
     const saved = window.localStorage.getItem(MODE_STORAGE_KEY);
-    if (saved === "offline" || saved === "msw" || saved === "online") {
+    if (saved === API_MODE.offline || saved === API_MODE.msw || saved === API_MODE.online) {
       return saved;
     }
   }
   const envMode = import.meta.env.VITE_API_MODE;
-  if (envMode === "online" || envMode === "msw" || envMode === "offline") {
+  if (envMode === API_MODE.online || envMode === API_MODE.msw || envMode === API_MODE.offline) {
     return envMode;
   }
-  return "offline";
+  return API_MODE.offline;
 }
 
 let currentMode: ApiMode = resolveInitialMode();
@@ -50,7 +56,7 @@ export function setApiMode(mode: ApiMode): void {
 }
 
 export function getApiBaseUrl(mode: ApiMode = currentMode): string {
-  if (mode === "online" || mode === "msw") {
+  if (mode === API_MODE.online || mode === API_MODE.msw) {
     return ONLINE_API_URL.replace(/\/$/, "");
   }
   return OFFLINE_API_URL.replace(/\/$/, "");

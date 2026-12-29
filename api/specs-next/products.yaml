@@ -63,6 +63,29 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Product"
+  /test:
+    get:
+      operationId: getUpstreamStatus
+      summary: Upstream health check
+      tags:
+        - Status
+      responses:
+        "200":
+          description: Upstream is reachable
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, method]
+                properties:
+                  status:
+                    type: string
+                  method:
+                    type: string
+              example:
+                status: ok
+                method: GET
+
 components:
   schemas:
     Product:
