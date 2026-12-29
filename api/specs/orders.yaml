@@ -1,0 +1,98 @@
+openapi: 3.1.0
+info:
+  title: Orders API
+  version: 1.0.0
+  description: >
+    OpenAPI 3.1 spec (type arrays, const, oneOf) with a stateful order journey.
+    It has no upstream, so it only exists in the mock server and the MSW mocks.
+paths:
+  /orders:
+    get:
+      operationId: listOrders
+      summary: List orders
+      tags: [Orders]
+      responses:
+        "200":
+          description: Orders, newest first
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Order" }
+              examples:
+                recentOrders:
+                  summary: Two recent orders
+                  value:
+                    - { id: ORD-1002, productId: 2, quantity: 1, status: processing, note: null }
+                    - { id: ORD-1001, productId: 1, quantity: 2, status: shipped, note: Leave at reception }
+                noOrders:
+                  summary: A new customer
+                  value: []
+        "503":
+          description: Order service unavailable
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OrderError" }
+              example: { message: Order service is down for maintenance. }
+    post:
+      operationId: createOrder
+      summary: Place an order
+      tags: [Orders]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CreateOrderRequest" }
+      responses:
+        "201":
+          description: Order placed
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Order" }
+              example: { id: ORD-1003, productId: 1, quantity: 1, status: processing, note: null }
+        "409":
+          description: Not enough stock
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OrderError" }
+              example: { message: Not enough stock to fulfil this order. }
+  /orders/{orderId}:
+    parameters:
+      - { name: orderId, in: path, required: true, schema: { type: string } }
+    delete:
+      operationId: deleteOrder
+      summary: Hard delete (left out of the mock with `exclude`)
+      tags: [Orders]
+      responses:
+        "204": { description: Deleted }
+components:
+  schemas:
+    Order:
+      type: object
+      required: [id, productId, quantity, status]
+      properties:
+        id: { type: string }
+        productId: { type: integer }
+        quantity: { type: integer }
+        status: { type: string, enum: [processing, shipped, delivered] }
+        note: { type: [string, "null"] }
+    CreateOrderRequest:
+      type: object
+      required: [productId, quantity]
+      properties:
+        productId: { type: integer, minimum: 1 }
+        quantity: { type: integer, minimum: 1, maximum: 10 }
+        note: { type: [string, "null"], maxLength: 120 }
+        delivery:
+          oneOf:
+            - type: object
+              required: [method]
+              properties: { method: { const: standard } }
+            - type: object
+              required: [method, slot]
+              properties: { method: { const: scheduled }, slot: { type: string } }
+    OrderError:
+      type: object
+      required: [message]
+      properties:
+        message: { type: string }

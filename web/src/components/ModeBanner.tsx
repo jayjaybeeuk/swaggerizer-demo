@@ -15,13 +15,19 @@ import {
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import {
+  API_MODE,
   type ApiMode,
   getApiBaseUrl,
   getLastResponseMeta,
   SWAGGERIZER_ADMIN_URL,
   subscribeResponseMeta,
 } from "../lib/api-mutator";
-import { getDebugMenu, getMswMocks } from "../lib/msw-runtime";
+import {
+  getDebugMenu,
+  getMswMocks,
+  isAdminSyncEnabled,
+  setAdminSync,
+} from "../lib/msw-runtime";
 
 interface ModeBannerProps {
   mode: ApiMode;
@@ -30,12 +36,13 @@ interface ModeBannerProps {
 }
 
 const QUICK_SCENARIOS = [
-  { id: "catalog", label: "Default Catalog", code: "200", example: "catalog", mode: "mock" as const },
-  { id: "flashSale", label: "Flash Sale", code: "200", example: "flashSale", mode: "mock" as const },
-  { id: "lowStockAlert", label: "Low Stock", code: "200", example: "lowStockAlert", mode: "mock" as const },
-  { id: "emptyCatalog", label: "Empty (0 items)", code: "200", example: "emptyCatalog", mode: "mock" as const },
-  { id: "500", label: "500 Error", code: "500", example: undefined, mode: "mock" as const },
-  { id: "proxy", label: "Proxy → Real API", code: undefined, example: undefined, mode: "proxy" as const },
+  { id: "catalog", label: "Default Catalog", code: "200", example: "catalog", mode: "mock" as const, delay: 0 },
+  { id: "flashSale", label: "Flash Sale", code: "200", example: "flashSale", mode: "mock" as const, delay: 0 },
+  { id: "lowStockAlert", label: "Low Stock", code: "200", example: "lowStockAlert", mode: "mock" as const, delay: 0 },
+  { id: "emptyCatalog", label: "Empty (0 items)", code: "200", example: "emptyCatalog", mode: "mock" as const, delay: 0 },
+  { id: "500", label: "500 Error", code: "500", example: undefined, mode: "mock" as const, delay: 0 },
+  { id: "slow", label: "Slow (2s)", code: "200", example: "catalog", mode: "mock" as const, delay: 2000 },
+  { id: "proxy", label: "Proxy → Real API", code: undefined, example: undefined, mode: "proxy" as const, delay: 0 },
 ];
 
 export function ModeBanner({ mode, onModeChange, onRefresh }: ModeBannerProps) {
@@ -51,7 +58,7 @@ export function ModeBanner({ mode, onModeChange, onRefresh }: ModeBannerProps) {
   async function applyScenario(scenario: (typeof QUICK_SCENARIOS)[number]) {
     setSwitchingScenario(scenario.id);
     try {
-      if (mode === "msw") {
+      if (mode === API_MODE.msw) {
         const mocks = getMswMocks();
         if (!mocks) {
           toast.error("MSW runtime is not active.");
@@ -66,11 +73,12 @@ export function ModeBanner({ mode, onModeChange, onRefresh }: ModeBannerProps) {
             mode: scenario.mode,
             code: scenario.code,
             example: scenario.example,
+            delay: scenario.delay,
           });
         }
         toast.success(`MSW scenario switched → ${scenario.label}`);
         onRefresh();
-      } else if (mode === "offline") {
+      } else if (mode === API_MODE.offline) {
         const url =
           scenario.id === "catalog"
             ? `${SWAGGERIZER_ADMIN_URL}/api/reset`
@@ -82,6 +90,7 @@ export function ModeBanner({ mode, onModeChange, onRefresh }: ModeBannerProps) {
                 method: "get",
                 route: "/products",
                 mode: scenario.mode,
+                delay: scenario.delay,
                 ...(scenario.code ? { code: scenario.code } : {}),
                 ...(scenario.example ? { example: scenario.example } : {}),
               };
@@ -108,10 +117,10 @@ export function ModeBanner({ mode, onModeChange, onRefresh }: ModeBannerProps) {
   }
 
   const modeDescription =
-    mode === "online"
-      ? `Live online requests sent directly to ${getApiBaseUrl("online")} (no local server or MSW required).`
-      : mode === "offline"
-        ? `Offline mode pointing to separate local Swaggerizer API server at ${getApiBaseUrl("offline")}.`
+    mode === API_MODE.online
+      ? `Live online requests sent directly to ${getApiBaseUrl(API_MODE.online)} (no local server or MSW required).`
+      : mode === API_MODE.offline
+        ? `Offline mode pointing to separate local Swaggerizer API server at ${getApiBaseUrl(API_MODE.offline)}.`
         : "100% offline in-browser mode using Swaggerizer-generated MSW handlers & the floating Debug Menu.";
 
   return (
@@ -119,37 +128,37 @@ export function ModeBanner({ mode, onModeChange, onRefresh }: ModeBannerProps) {
       title="Swaggerizer API Connection"
       description={modeDescription}
       indicator={
-        mode === "online"
+        mode === API_MODE.online
           ? "Online API"
-          : mode === "offline"
+          : mode === API_MODE.offline
             ? "Offline · localhost:8080"
             : "Offline · Browser MSW"
       }
-      indicatorVariant={mode === "online" ? "default" : "secondary"}
+      indicatorVariant={mode === API_MODE.online ? "default" : "secondary"}
     >
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
             <Button
               size="sm"
-              variant={mode === "offline" ? "default" : "outline"}
-              onClick={() => onModeChange("offline")}
+              variant={mode === API_MODE.offline ? "default" : "outline"}
+              onClick={() => onModeChange(API_MODE.offline)}
             >
               <Server className="mr-1.5 size-3.5" />
               Offline (localhost:8080)
             </Button>
             <Button
               size="sm"
-              variant={mode === "msw" ? "default" : "outline"}
-              onClick={() => onModeChange("msw")}
+              variant={mode === API_MODE.msw ? "default" : "outline"}
+              onClick={() => onModeChange(API_MODE.msw)}
             >
               <FlaskConical className="mr-1.5 size-3.5" />
               Offline (Browser MSW)
             </Button>
             <Button
               size="sm"
-              variant={mode === "online" ? "default" : "outline"}
-              onClick={() => onModeChange("online")}
+              variant={mode === API_MODE.online ? "default" : "outline"}
+              onClick={() => onModeChange(API_MODE.online)}
             >
               <Cloud className="mr-1.5 size-3.5" />
               Online (DummyJSON)
@@ -157,7 +166,7 @@ export function ModeBanner({ mode, onModeChange, onRefresh }: ModeBannerProps) {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {mode === "offline" && (
+            {mode === API_MODE.offline && (
               <Button size="sm" variant="secondary" asChild>
                 <a
                   href={`${SWAGGERIZER_ADMIN_URL}/`}
@@ -169,7 +178,7 @@ export function ModeBanner({ mode, onModeChange, onRefresh }: ModeBannerProps) {
                 </a>
               </Button>
             )}
-            {mode === "msw" && (
+            {mode === API_MODE.msw && (
               <Button
                 size="sm"
                 variant="secondary"
@@ -179,10 +188,15 @@ export function ModeBanner({ mode, onModeChange, onRefresh }: ModeBannerProps) {
                 Toggle Debug Menu (Alt+Shift+S)
               </Button>
             )}
+            {mode === API_MODE.msw && (
+              <Button size="sm" variant="outline" onClick={() => setAdminSync(!isAdminSyncEnabled())}>
+                {isAdminSyncEnabled() ? "Stop following Admin page" : "Follow Admin page"}
+              </Button>
+            )}
           </div>
         </div>
 
-        {mode !== "online" && (
+        {mode !== API_MODE.online && (
           <div className="flex flex-wrap items-center gap-2 rounded-md border bg-muted/30 px-3 py-2.5">
             <span className="mr-1 text-xs font-medium text-muted-foreground">
               Switch <code>GET /products</code> scenario:

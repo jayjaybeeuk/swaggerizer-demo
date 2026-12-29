@@ -1012,6 +1012,41 @@ export const manifest: SwaggerizerManifest = {
       ],
       "defaultCode": "201",
       "defaultExample": "createdProduct"
+    },
+    {
+      "key": "get:/test",
+      "method": "get",
+      "route": "/test",
+      "specId": "products",
+      "operationId": "getUpstreamStatus",
+      "summary": "Upstream health check",
+      "description": "Starts as \"Real API\" (see `defaults` in swaggerizer.config.ts).",
+      "tags": [
+        "Status"
+      ],
+      "responses": [
+        {
+          "code": "200",
+          "status": 200,
+          "description": "Upstream is reachable",
+          "contentTypes": [
+            "application/json"
+          ],
+          "hasBody": true,
+          "examples": [
+            {
+              "name": "example",
+              "value": {
+                "status": "ok",
+                "method": "GET"
+              }
+            }
+          ]
+        }
+      ],
+      "defaultCode": "200",
+      "defaultExample": "example",
+      "defaultMode": "proxy"
     }
   ]
 };

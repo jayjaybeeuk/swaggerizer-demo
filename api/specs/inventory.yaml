@@ -1,0 +1,47 @@
+swagger: "2.0"
+info:
+  title: Warehouse Inventory API
+  version: 1.0.0
+  description: >
+    A legacy Swagger 2.0 document. It declares no examples for single-item lookups,
+    so named scenarios are added from code (see api/scenarios.ts).
+produces: [application/json]
+paths:
+  /inventory:
+    get:
+      operationId: listInventory
+      summary: Stock levels per warehouse
+      tags: [Inventory]
+      parameters:
+        - { name: warehouse, in: query, required: false, type: string, enum: [north, south] }
+      responses:
+        "200":
+          description: Stock levels
+          schema:
+            type: array
+            items: { $ref: "#/definitions/StockLevel" }
+          examples:
+            application/json:
+              - { sku: AUD-AUR-001, warehouse: north, onHand: 42, reserved: 4 }
+              - { sku: LAP-ORB-014, warehouse: north, onHand: 14, reserved: 2 }
+              - { sku: KEY-NEB-075, warehouse: south, onHand: 6, reserved: 5 }
+  /inventory/{sku}:
+    get:
+      operationId: getStockLevel
+      summary: Stock level for one SKU
+      tags: [Inventory]
+      parameters:
+        - { name: sku, in: path, required: true, type: string }
+      responses:
+        "200":
+          description: Stock level
+          schema: { $ref: "#/definitions/StockLevel" }
+definitions:
+  StockLevel:
+    type: object
+    required: [sku, warehouse, onHand, reserved]
+    properties:
+      sku: { type: string }
+      warehouse: { type: string, enum: [north, south] }
+      onHand: { type: integer }
+      reserved: { type: integer }

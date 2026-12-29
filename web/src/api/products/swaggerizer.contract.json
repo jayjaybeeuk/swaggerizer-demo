@@ -1079,7 +1079,35 @@
           }
         }
       }
+    },
+    "GET /test": {
+      "method": "GET",
+      "route": "/test",
+      "operationId": "getUpstreamStatus",
+      "parameters": {},
+      "responses": {
+        "200": {
+          "contentTypes": [
+            "application/json"
+          ],
+          "schema": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string"
+              },
+              "method": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "method",
+              "status"
+            ]
+          }
+        }
+      }
     }
   },
-  "generatedAt": "2026-12-13T17:43:05.583Z"
+  "generatedAt": "2026-12-29T09:26:46.415Z"
 }

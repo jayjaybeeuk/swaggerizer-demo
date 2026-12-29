@@ -1,0 +1,116 @@
+{
+  "swaggerizer": 1,
+  "specId": "inventory",
+  "title": "Warehouse Inventory API",
+  "version": "1.0.0",
+  "operations": {
+    "GET /inventory": {
+      "method": "GET",
+      "route": "/inventory",
+      "operationId": "listInventory",
+      "parameters": {
+        "query:warehouse": {
+          "name": "warehouse",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "enum": [
+              "north",
+              "south"
+            ]
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "contentTypes": [
+            "application/json"
+          ],
+          "schema": {
+            "type": "array",
+            "items": {
+              "ref": "StockLevel",
+              "type": "object",
+              "properties": {
+                "sku": {
+                  "type": "string"
+                },
+                "warehouse": {
+                  "type": "string",
+                  "enum": [
+                    "north",
+                    "south"
+                  ]
+                },
+                "onHand": {
+                  "type": "integer"
+                },
+                "reserved": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "onHand",
+                "reserved",
+                "sku",
+                "warehouse"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "GET /inventory/{}": {
+      "method": "GET",
+      "route": "/inventory/{sku}",
+      "operationId": "getStockLevel",
+      "parameters": {
+        "path:#0": {
+          "name": "sku",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "contentTypes": [
+            "application/json"
+          ],
+          "schema": {
+            "ref": "StockLevel",
+            "type": "object",
+            "properties": {
+              "sku": {
+                "type": "string"
+              },
+              "warehouse": {
+                "type": "string",
+                "enum": [
+                  "north",
+                  "south"
+                ]
+              },
+              "onHand": {
+                "type": "integer"
+              },
+              "reserved": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "onHand",
+              "reserved",
+              "sku",
+              "warehouse"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "generatedAt": "2026-12-29T09:26:46.472Z"
+}

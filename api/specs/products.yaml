@@ -755,6 +755,30 @@ paths:
                   value:
                     message: A product with this SKU already exists in the catalog.
 
+  /test:
+    get:
+      operationId: getUpstreamStatus
+      summary: Upstream health check
+      description: Starts as "Real API" (see `defaults` in swaggerizer.config.ts).
+      tags:
+        - Status
+      responses:
+        "200":
+          description: Upstream is reachable
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, method]
+                properties:
+                  status:
+                    type: string
+                  method:
+                    type: string
+              example:
+                status: ok
+                method: GET
+
 components:
   schemas:
     ProductReview:

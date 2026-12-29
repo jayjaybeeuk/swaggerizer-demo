@@ -10,6 +10,7 @@ import type {
   Category,
   CreateProductRequest,
   ErrorResponse,
+  GetUpstreamStatus200,
   ListProductsByCategoryParams,
   ListProductsParams,
   Product,
@@ -332,6 +333,43 @@ export const createProduct = async (createProductRequest: CreateProductRequest, 
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(createProductRequest)
+  }
+);}
+
+
+
+export type getUpstreamStatusResponse200 = {
+  data: GetUpstreamStatus200
+  status: 200
+}
+
+export type getUpstreamStatusResponseSuccess = (getUpstreamStatusResponse200) & {
+  headers: Headers;
+};
+;
+
+export type getUpstreamStatusResponse = (getUpstreamStatusResponseSuccess)
+
+export const getGetUpstreamStatusUrl = () => {
+
+
+
+
+  return `/test`
+}
+
+/**
+ * Starts as "Real API" (see `defaults` in swaggerizer.config.ts).
+ * @summary Upstream health check
+ */
+export const getUpstreamStatus = async ( options?: Parameters<typeof apiFetch>[1]): Promise<getUpstreamStatusResponse> => {
+
+  return apiFetch<getUpstreamStatusResponse>(getGetUpstreamStatusUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
   }
 );}
 

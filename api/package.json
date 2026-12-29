@@ -9,11 +9,17 @@
     "serve:strict": "swaggerizer serve --watch --validate enforce",
     "generate": "swaggerizer generate --yes",
     "diff": "swaggerizer diff",
-    "diff:next": "swaggerizer diff --folder ./specs-next/products.yaml"
+    "diff:next": "swaggerizer diff --folder ./specs-next/products.yaml",
+    "diff:json": "swaggerizer diff --json",
+    "diff:ci": "swaggerizer diff --fail-on breaking",
+    "pull": "swaggerizer pull",
+    "embed": "node embed.mjs",
+    "test": "node --import tsx --test test/*.test.ts"
   },
   "devDependencies": {
-    "swaggerizer": "^2.0.4",
     "@faker-js/faker": "^10.0.0",
-    "msw": "^2.10.0"
+    "msw": "^2.10.0",
+    "swaggerizer": "^3.2.0",
+    "tsx": "^4.23.16"
   }
 }

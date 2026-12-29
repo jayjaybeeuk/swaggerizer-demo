@@ -1,4 +1,3 @@
-import { Logo, LogoVariation } from "@jayjaybeeuk/logo";
 import { formatCurrency, formatNumber } from "@jayjaybeeuk/number";
 import {
   Alert,
@@ -32,7 +31,10 @@ import type { SpacingValue } from "@jayjaybeeuk/types";
 import {
   AlertCircle,
   BarChart3,
+  FlaskConical,
+  Truck,
   LayoutGrid,
+  Braces,
   Moon,
   PackageOpen,
   RefreshCw,
@@ -53,30 +55,40 @@ import type {
 import { AddProductDialog } from "./components/AddProductDialog";
 import { CategoryAnalyticsChart } from "./components/CategoryAnalyticsChart";
 import { ModeBanner } from "./components/ModeBanner";
+import { OrdersPanel } from "./components/OrdersPanel";
+import { Playground } from "./components/Playground";
 import { ProductCard } from "./components/ProductCard";
 import { ProductDetailDialog } from "./components/ProductDetailDialog";
 import { ProductGrid } from "./components/ProductGrid";
-import { type ApiMode, getApiMode, setApiMode } from "./lib/api-mutator";
-import { startMswMode, stopMswMode } from "./lib/msw-runtime";
+import { API_MODE, type ApiMode, getApiMode, setApiMode } from "./lib/api-mutator";
+import { getMswMocks, startMswMode, stopMswMode } from "./lib/msw-runtime";
 
 const PLANET_THEMES = [
-  { slug: "default", label: "Default", logo: LogoVariation.SOL },
-  { slug: "mercury", label: "Mercury", logo: LogoVariation.MERCURY },
-  { slug: "venus", label: "Venus", logo: LogoVariation.VENUS },
-  { slug: "earth", label: "Earth", logo: LogoVariation.EARTH },
-  { slug: "mars", label: "Mars", logo: LogoVariation.MARS },
-  { slug: "jupiter", label: "Jupiter", logo: LogoVariation.JUPITER },
-  { slug: "saturn", label: "Saturn", logo: LogoVariation.SATURN },
-  { slug: "uranus", label: "Uranus", logo: LogoVariation.URANUS },
-  { slug: "neptune", label: "Neptune", logo: LogoVariation.NEPTUNE },
-  { slug: "pluto", label: "Pluto", logo: LogoVariation.PLUTO },
+  { slug: "default", label: "Default" },
+  { slug: "mercury", label: "Mercury" },
+  { slug: "venus", label: "Venus" },
+  { slug: "earth", label: "Earth" },
+  { slug: "mars", label: "Mars" },
+  { slug: "jupiter", label: "Jupiter" },
+  { slug: "saturn", label: "Saturn" },
+  { slug: "uranus", label: "Uranus" },
+  { slug: "neptune", label: "Neptune" },
+  { slug: "pluto", label: "Pluto" },
 ] as const;
 
 type PlanetSlug = (typeof PLANET_THEMES)[number]["slug"];
 
+const VIEW_TAB = {
+  cards: "cards",
+  grid: "grid",
+  analytics: "analytics",
+  orders: "orders",
+  playground: "playground",
+} as const;
+
 const SECTION_GAP: SpacingValue = 6;
 
-export default function App() {
+export default function App({ mswStartFailed = false }: { mswStartFailed?: boolean }) {
   const [apiMode, setLocalApiMode] = useState<ApiMode>(() => getApiMode());
   const [planet, setPlanet] = useState<PlanetSlug>("mercury");
   const [darkMode, setDarkMode] = useState(false);
@@ -89,7 +101,7 @@ export default function App() {
   const [activeSearch, setActiveSearch] = useState("");
   const [sortBy, setSortBy] = useState<ListProductsSortBy | "none">("none");
   const [order, setOrder] = useState<ListProductsOrder>("asc");
-  const [activeTab, setActiveTab] = useState("cards");
+  const [activeTab, setActiveTab] = useState<string>(VIEW_TAB.cards);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -165,16 +177,31 @@ export default function App() {
     loadProducts();
   }, [loadProducts, apiMode]);
 
+  // Reload when the debug menu (or a followed admin page) switches a scenario.
+  useEffect(() => {
+    if (apiMode !== API_MODE.msw) return;
+    return getMswMocks()?.subscribe(() => {
+      loadCategories();
+      loadProducts();
+    });
+  }, [apiMode, loadCategories, loadProducts]);
+
+  // Tell the user when the browser mocks could not start.
+  useEffect(() => {
+    if (mswStartFailed) {
+      toast.error("Browser mocks could not start, so the app switched to the localhost mock.", {
+        id: "msw-start-failed",
+        duration: Infinity,
+      });
+    }
+  }, [mswStartFailed]);
+
   async function handleModeChange(nextMode: ApiMode) {
     if (nextMode === apiMode) return;
 
-    if (nextMode === "msw") {
+    if (nextMode === API_MODE.msw) {
       try {
-        await startMswMode({
-          onScenarioChange: () => {
-            loadProducts();
-          },
-        });
+        await startMswMode();
       } catch (err) {
         toast.error(
           `Could not start MSW: ${err instanceof Error ? err.message : String(err)}`
@@ -191,9 +218,9 @@ export default function App() {
     setSearchInput("");
     setActiveSearch("");
     toast.info(
-      nextMode === "online"
+      nextMode === API_MODE.online
         ? "Switched to Online API (DummyJSON)"
-        : nextMode === "offline"
+        : nextMode === API_MODE.offline
           ? "Switched to Offline Localhost API (http://localhost:8080)"
           : "Switched to Offline Browser MSW Mode"
     );
@@ -227,8 +254,6 @@ export default function App() {
     return { count, avgPrice, totalInventoryValue, attentionCount };
   }, [products]);
 
-  const activePlanet = PLANET_THEMES.find((t) => t.slug === planet) ?? PLANET_THEMES[0];
-
   return (
     <DefaultThemeProvider
       dataTheme={planet === "default" ? undefined : planet}
@@ -241,7 +266,7 @@ export default function App() {
         <header className="sticky top-0 z-30 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/75">
           <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
             <div className="flex items-center gap-3">
-              <Logo variation={activePlanet.logo} height={28} />
+              <Braces className="size-7 text-primary" aria-hidden="true" />
               <Separator orientation="vertical" className="h-6" />
               <div className="flex flex-col">
                 <div className="flex items-center gap-2">
@@ -249,7 +274,7 @@ export default function App() {
                     Swaggerizer Product Catalog
                   </span>
                   <Badge variant="outline" className="hidden font-mono text-[11px] sm:inline-flex">
-                    OpenAPI 3.0 → Orval + MSW
+                    OpenAPI 3.0 · 3.1 · Swagger 2.0
                   </Badge>
                 </div>
                 <span className="hidden text-xs text-muted-foreground md:inline">
@@ -389,7 +414,7 @@ export default function App() {
                 <AddProductDialog
                   categories={categories}
                   onCreated={(created) => {
-                    if (apiMode === "online") {
+                    if (apiMode === API_MODE.online) {
                       setProducts((prev) => [created, ...prev]);
                       setTotal((t) => t + 1);
                     } else {
@@ -441,7 +466,7 @@ export default function App() {
               <AlertTitle>API Request Failed</AlertTitle>
               <AlertDescription className="mt-2 flex flex-col gap-3">
                 <p>{error}</p>
-                {apiMode === "offline" && (
+                {apiMode === API_MODE.offline && (
                   <p className="text-xs opacity-90">
                     Tip: Make sure the separate offline API is running with{" "}
                     <code className="rounded bg-background/20 px-1 py-0.5">npm run api:serve</code>{" "}
@@ -454,11 +479,11 @@ export default function App() {
                     <RefreshCw className="mr-1.5 size-3.5" />
                     Retry
                   </Button>
-                  {apiMode === "offline" && (
+                  {apiMode === API_MODE.offline && (
                     <Button
                       size="sm"
                       variant="secondary"
-                      onClick={() => handleModeChange("msw")}
+                      onClick={() => handleModeChange(API_MODE.msw)}
                     >
                       Use In-Browser MSW Instead
                     </Button>
@@ -472,17 +497,25 @@ export default function App() {
           <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <TabsList>
-                <TabsTrigger value="cards" className="gap-1.5">
+                <TabsTrigger value={VIEW_TAB.cards} className="gap-1.5">
                   <LayoutGrid className="size-4" />
                   Catalog Cards
                 </TabsTrigger>
-                <TabsTrigger value="grid" className="gap-1.5">
+                <TabsTrigger value={VIEW_TAB.grid} className="gap-1.5">
                   <Table2 className="size-4" />
                   AG Grid Table
                 </TabsTrigger>
-                <TabsTrigger value="analytics" className="gap-1.5">
+                <TabsTrigger value={VIEW_TAB.analytics} className="gap-1.5">
                   <BarChart3 className="size-4" />
                   Highcharts Analytics
+                </TabsTrigger>
+                <TabsTrigger value={VIEW_TAB.orders} className="gap-1.5">
+                  <Truck className="size-4" />
+                  Orders &amp; Inventory
+                </TabsTrigger>
+                <TabsTrigger value={VIEW_TAB.playground} className="gap-1.5">
+                  <FlaskConical className="size-4" />
+                  Playground
                 </TabsTrigger>
               </TabsList>
 
@@ -492,7 +525,15 @@ export default function App() {
               </span>
             </div>
 
-            {loading ? (
+            <TabsContent value={VIEW_TAB.orders} className="mt-0">
+              <OrdersPanel mode={apiMode} />
+            </TabsContent>
+
+            <TabsContent value={VIEW_TAB.playground} className="mt-0">
+              <Playground mode={apiMode} />
+            </TabsContent>
+
+            {activeTab === VIEW_TAB.orders || activeTab === VIEW_TAB.playground ? null : loading ? (
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {Array.from({ length: 8 }).map((_, i) => (
                   <div key={i} className="space-y-3 rounded-lg border p-4">
@@ -524,7 +565,7 @@ export default function App() {
               </Empty>
             ) : (
               <>
-                <TabsContent value="cards" className="mt-0">
+                <TabsContent value={VIEW_TAB.cards} className="mt-0">
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                     {products.map((product) => (
                       <ProductCard
@@ -536,7 +577,7 @@ export default function App() {
                   </div>
                 </TabsContent>
 
-                <TabsContent value="grid" className="mt-0">
+                <TabsContent value={VIEW_TAB.grid} className="mt-0">
                   <ProductGrid
                     products={products}
                     darkMode={darkMode}
@@ -544,7 +585,7 @@ export default function App() {
                   />
                 </TabsContent>
 
-                <TabsContent value="analytics" className="mt-0">
+                <TabsContent value={VIEW_TAB.analytics} className="mt-0">
                   <CategoryAnalyticsChart products={products} darkMode={darkMode} />
                 </TabsContent>
               </>

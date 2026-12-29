@@ -19,7 +19,13 @@
     "web:typecheck": "npm --prefix web run typecheck",
     "dev:offline": "npx --yes concurrently -n API,WEB -c cyan,green \"npm run api:serve\" \"npm run web:dev:offline\"",
     "dev:msw": "npm run web:dev:msw",
-    "dev:online": "npm run web:dev:online"
+    "dev:online": "npm run web:dev:online",
+    "api:diff:json": "npm --prefix api run diff:json",
+    "api:diff:ci": "npm --prefix api run diff:ci",
+    "api:pull": "npm --prefix api run pull",
+    "api:embed": "npm --prefix api run embed",
+    "api:serve:strict": "npm --prefix api run serve:strict",
+    "test": "npm --prefix api test && npm --prefix web test"
   },
   "keywords": [
     "swaggerizer",

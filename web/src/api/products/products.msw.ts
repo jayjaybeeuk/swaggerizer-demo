@@ -19,6 +19,7 @@ import type {
 import type {
   Category,
   CreateProductRequest,
+  GetUpstreamStatus200,
   Product,
   ProductListResponse
 } from './model';
@@ -26,13 +27,14 @@ import type {
 import {
   getCreateProductResponseMock,
   getGetProductResponseMock,
+  getGetUpstreamStatusResponseMock,
   getListCategoriesResponseMock,
   getListProductsByCategoryResponseMock,
   getListProductsResponseMock,
   getSearchProductsResponseMock
 } from './products.faker';
 
-export { getListProductsResponseMock, getSearchProductsResponseMock, getListCategoriesResponseMock, getListProductsByCategoryResponseMock, getGetProductResponseMock, getCreateProductResponseMock } from './products.faker';
+export { getListProductsResponseMock, getSearchProductsResponseMock, getListCategoriesResponseMock, getListProductsByCategoryResponseMock, getGetProductResponseMock, getCreateProductResponseMock, getGetUpstreamStatusResponseMock } from './products.faker';
 
 
 export const getListProductsMockHandler = (overrideResponse?: ProductListResponse | ((info: Parameters<HttpResponseResolver>[0]) => Promise<ProductListResponse> | ProductListResponse), options?: RequestHandlerOptions) => {
@@ -106,10 +108,23 @@ export const getCreateProductMockHandler = (overrideResponse?: Product | ((info:
       })
   }, options)
 }
+
+export const getGetUpstreamStatusMockHandler = (overrideResponse?: GetUpstreamStatus200 | ((info: Parameters<HttpResponseResolver>[0]) => Promise<GetUpstreamStatus200> | GetUpstreamStatus200), options?: RequestHandlerOptions) => {
+  return http.get('*/test', async (info: Parameters<HttpResponseResolver>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getGetUpstreamStatusResponseMock(),
+      { status: 200
+      })
+  }, options)
+}
 export const getProductCatalogAPIMock = () => [
   getListProductsMockHandler(),
   getSearchProductsMockHandler(),
   getListCategoriesMockHandler(),
   getListProductsByCategoryMockHandler(),
   getGetProductMockHandler(),
-  getCreateProductMockHandler()]
+  getCreateProductMockHandler(),
+  getGetUpstreamStatusMockHandler()]

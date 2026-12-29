@@ -10,6 +10,7 @@
 export * from './category';
 export * from './createProductRequest';
 export * from './errorResponse';
+export * from './getUpstreamStatus200';
 export * from './listProductsByCategoryParams';
 export * from './listProductsOrder';
 export * from './listProductsParams';
